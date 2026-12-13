@@ -111,7 +111,7 @@ def extract_row(raw):
                       tour_show, re.I)
     if not m_ten:
         # Định dạng từ 11/2026: link SEO tới trang tour, ví dụ href="/du-lich-...">...<b>TÊN</b></a>
-        m_ten = re.search(r'<a\s+href="/(?!Uploads/)[^"]+"[^>]*>[^<]*<b[^>]*>\s*([^<]+?)\s*</b>\s*</a>',
+        m_ten = re.search(r'<a\b[^>]*?\shref="/(?!Uploads/)[^"]+"[^>]*>[^<]*<b[^>]*>\s*([^<]+?)\s*</b>',
                           tour_show, re.I)
     ten = m_ten.group(1).strip() if m_ten else ""
 

@@ -19,7 +19,7 @@ ENCODED = (
 
 NEW_STYLE = (
     '<p><i class="fa fa-map-marker"></i> TRUNG QUỐC <b class="badge badge-danger clipboard">TQ151126TH9G</b>'
-    ' - <a href="/du-lich-trung-quoc-thuong-hai-hang-chau-o-tran-6-9g"> <b>THƯỢNG HẢI - Ô TRẤN</b></a>'
+    ' - <a target="_blank" title="x" href="/du-lich-trung-quoc-thuong-hai-hang-chau-o-tran-6-9g" rel="x"> <b>THƯỢNG HẢI - Ô TRẤN</b> </a>'
     ' <span class="label label-danger">[TẾT]</span></p>'
     '<p><i class="fa fa-star"></i> Mã Lịch: <b>TQ151126TH9G</b></p>'
     '<motdong><p><i class="fa fa-clock-o"></i> 6N5D</p></motdong>'
