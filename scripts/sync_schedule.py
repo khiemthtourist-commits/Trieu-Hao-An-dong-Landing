@@ -13,6 +13,7 @@ viên phụ trách, số đã bán/giữ chỗ, hạn visa nội bộ...).
 Chạy độc lập bằng `requests`, không cần trình duyệt.
 """
 import datetime
+import html
 import json
 import os
 import re
@@ -87,17 +88,24 @@ def parse_date_ddmmyyyy(d):
         return "9999-99-99"
 
 
+def _field(raw, key):
+    """HTML của một cột, đã giải mã &#7883; / &amp;... để regex khớp tiếng Việt."""
+    value = raw.get(key) or ""
+    return html.unescape(value) if isinstance(value, str) else ""
+
+
 def extract_row(raw):
-    tour_show = raw.get("TourShow") or ""
-    so_cho_html = raw.get("SoCho") or ""
-    thoi_gian_html = raw.get("ThoiGian") or ""
-    hang_bay_html = raw.get("HangBay") or ""
-    con_lai_html = raw.get("ConLai") or ""
+    tour_show = _field(raw, "TourShow")
+    so_cho_html = _field(raw, "SoCho")
+    thoi_gian_html = _field(raw, "ThoiGian")
+    hang_bay_html = _field(raw, "HangBay")
+    con_lai_html = _field(raw, "ConLai")
 
     m_region = re.search(r'data-rel="tooltip"[^>]*>\s*<b>([^<]+)</b></a>', tour_show)
     vung = m_region.group(1).strip() if m_region else ""
 
-    m_ten = re.search(r'href="#/DieuHanhTour/DatCho/ChiTiet/\d+"[^>]*>\s*<b>([^<]+)</b></a>', tour_show)
+    m_ten = re.search(r'href="[^"]*DatCho/ChiTiet/\d+[^"]*"[^>]*>\s*(?:<b[^>]*>)?\s*([^<]+?)\s*(?:</b>)?\s*</a>',
+                      tour_show, re.I)
     ten = m_ten.group(1).strip() if m_ten else ""
 
     m_dip = re.search(r'label label-danger">\[([^\]]*)\]</span>', tour_show)
@@ -106,7 +114,7 @@ def extract_row(raw):
     m_thoiluong = re.search(r'fa-clock-o"[^>]*></i>\s*([^<]+)</p>', tour_show)
     thoi_luong = m_thoiluong.group(1).strip() if m_thoiluong else ""
 
-    m_malich = re.search(r"Mã Lịch:\s*<b[^>]*>([^<]+)</b>", tour_show)
+    m_malich = re.search(r"Mã\s+Lịch\s*:\s*(?:<[^>]+>\s*)*([^<\s][^<]*?)\s*<", tour_show, re.I)
     ma_lich = m_malich.group(1).strip() if m_malich else ""
 
     m_pdf = re.search(r'href="([^"]+\.pdf)"', tour_show, re.IGNORECASE)
@@ -233,6 +241,31 @@ def build_schedule_data(raw_rows):
     return out
 
 
+def markup_skeleton(fragment, limit=1200):
+    """Khung thẻ HTML, đã bỏ chữ và giá trị thuộc tính (trừ class, href rút gọn),
+    để log công khai cho thấy định dạng mà không lộ dữ liệu."""
+    s = re.sub(r">[^<]+<", ">…<", fragment)
+    s = re.sub(r'\s(?!class=|href=)[\w:-]+="[^"]*"', "", s)
+    s = re.sub(r'href="([^"]*?)(\d+)([^"]*)"', r'href="\1N\3"', s)
+    return s[:limit]
+
+
+def print_parse_diagnostics(raw_rows):
+    if not raw_rows:
+        print("Không có dòng thô nào để chẩn đoán.", file=sys.stderr)
+        return
+    parsed = [extract_row(r) for r in raw_rows]
+    print("Chẩn đoán: thiếu tên tour %d/%d dòng, thiếu mã lịch %d/%d dòng"
+          % (sum(not p["ten"] for p in parsed), len(parsed),
+             sum(not p["maLich"] for p in parsed), len(parsed)), file=sys.stderr)
+    first = raw_rows[0]
+    print("Các cột nguồn: %s" % ", ".join(sorted(first.keys())), file=sys.stderr)
+    tour_show = _field(first, "TourShow")
+    print("Có chữ 'ChiTiet': %s | Có chữ 'Mã Lịch': %s"
+          % ("ChiTiet" in tour_show, bool(re.search("Mã\\s+Lịch", tour_show, re.I))), file=sys.stderr)
+    print("Khung HTML cột TourShow dòng đầu:\n%s" % markup_skeleton(tour_show), file=sys.stderr)
+
+
 def main():
     today = datetime.date.today()
     date_from = today.strftime("%d/%m/%Y")
@@ -245,6 +278,7 @@ def main():
     data = build_schedule_data(raw_rows)
     print("Đã xử lý %d lịch khởi hành hợp lệ" % len(data), file=sys.stderr)
     if len(data) < 50:
+        print_parse_diagnostics(raw_rows)
         print("Số lượng lịch quá ít so với dự kiến — có thể request bị lỗi. Dừng lại, không ghi đè file.",
               file=sys.stderr)
         sys.exit(1)
