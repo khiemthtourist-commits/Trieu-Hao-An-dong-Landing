@@ -17,6 +17,15 @@ ENCODED = (
     'M&#227; L&#7883;ch: <span><b>TQ151126TH9G</b></span>'
 )
 
+NEW_STYLE = (
+    '<p><i class="fa fa-map-marker"></i> TRUNG QUỐC <b class="badge badge-danger clipboard">TQ151126TH9G</b>'
+    ' - <a href="/du-lich-trung-quoc-thuong-hai-hang-chau-o-tran-6-9g"> <b>THƯỢNG HẢI - Ô TRẤN</b></a>'
+    ' <span class="label label-danger">[TẾT]</span></p>'
+    '<p><i class="fa fa-star"></i> Mã Lịch: <b>TQ151126TH9G</b></p>'
+    '<motdong><p><i class="fa fa-clock-o"></i> 6N5D</p></motdong>'
+    '<p><i class="fa fa-download"></i> <a  href="/Uploads/files/Tour/2026/10/CT.pdf"> <b>Chương trình</b></a></p>'
+)
+
 class ParseTests(unittest.TestCase):
     def check(self, tour_show):
         r = sync.extract_row({'Id': '1', 'TourShow': tour_show})
@@ -29,6 +38,17 @@ class ParseTests(unittest.TestCase):
 
     def test_html_encoded_markup_parses(self):
         self.check(ENCODED)
+
+    def test_new_markup_parses(self):
+        self.check(NEW_STYLE)
+        r = sync.extract_row({'Id': '1', 'TourShow': NEW_STYLE})
+        self.assertEqual(r['dip'], 'TẾT')
+        self.assertEqual(r['pdf'], '/Uploads/files/Tour/2026/10/CT.pdf')
+
+    def test_skeleton_hides_file_names(self):
+        sk = sync.markup_skeleton(NEW_STYLE)
+        self.assertNotIn('CT.pdf', sk)
+        self.assertNotIn('thuong-hai', sk)
 
     def test_skeleton_hides_text(self):
         sk = sync.markup_skeleton(OLD_STYLE)
