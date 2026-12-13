@@ -271,6 +271,11 @@ def print_parse_diagnostics(raw_rows):
     print("Có chữ 'ChiTiet': %s | Có chữ 'Mã Lịch': %s"
           % ("ChiTiet" in tour_show, bool(re.search("Mã\\s+Lịch", tour_show, re.I))), file=sys.stderr)
     print("Khung HTML cột TourShow dòng đầu:\n%s" % markup_skeleton(tour_show), file=sys.stderr)
+    first_p = re.search(r"<p>.*?</p>", tour_show, re.S)
+    if first_p:
+        # Chỉ đoạn đầu (vùng, mã lịch, tên tour: thông tin công khai trên web), bỏ link.
+        shown = re.sub(r'\s(?:href|src)="[^"]*"', "", first_p.group(0))
+        print("Đoạn đầu cột TourShow dòng đầu:\n%s" % shown[:600], file=sys.stderr)
     for p in parsed[:3]:
         print("Mẫu: vùng=%r tên=%r mã=%r đi=%r" % (p["vung"], p["ten"], p["maLich"], p["ngayDi"]),
               file=sys.stderr)
@@ -287,6 +292,12 @@ def main():
 
     data = build_schedule_data(raw_rows)
     print("Đã xử lý %d lịch khởi hành hợp lệ" % len(data), file=sys.stderr)
+    same_as_region = sum(1 for r in data if r["ten"] and r["ten"] == r["vung"])
+    if data and same_as_region * 2 > len(data):
+        print("Tên tour trùng tên vùng ở %d/%d lịch: bộ đọc lấy nhầm chỗ. Dừng lại, không ghi đè file."
+              % (same_as_region, len(data)), file=sys.stderr)
+        print_parse_diagnostics(raw_rows)
+        sys.exit(1)
     if len(data) < 50:
         print_parse_diagnostics(raw_rows)
         print("Số lượng lịch quá ít so với dự kiến — có thể request bị lỗi. Dừng lại, không ghi đè file.",
