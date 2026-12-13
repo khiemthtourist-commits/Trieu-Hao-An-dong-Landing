@@ -18,9 +18,10 @@ ENCODED = (
 )
 
 NEW_STYLE = (
-    '<p><i class="fa fa-map-marker"></i> TRUNG QUỐC <b class="badge badge-danger clipboard">TQ151126TH9G</b>'
-    ' - <a target="_blank" title="x" href="/du-lich-trung-quoc-thuong-hai-hang-chau-o-tran-6-9g" rel="x"> <b>THƯỢNG HẢI - Ô TRẤN</b> </a>'
-    ' <span class="label label-danger">[TẾT]</span></p>'
+    '<p><i class="fa fa-map-marker" style="color:#2c88c5;"></i> <b class="badge badge-danger clipboard">#24961</b>  '
+    '<a data-rel="tooltip" data-original-title="DU LỊCH TRUNG QUỐC: THƯỢNG HẢI - Ô TRẤN" target="_blank" '
+    'href="/du-lich-trung-quoc-thuong-hai-hang-chau-o-tran-6-9g"> <b>TRUNG QUỐC</b></a> '
+    '<span class="label label-danger">[TẾT]</span></p>'
     '<p><i class="fa fa-star"></i> Mã Lịch: <b>TQ151126TH9G</b></p>'
     '<motdong><p><i class="fa fa-clock-o"></i> 6N5D</p></motdong>'
     '<p><i class="fa fa-download"></i> <a  href="/Uploads/files/Tour/2026/10/CT.pdf"> <b>Chương trình</b></a></p>'

@@ -102,18 +102,18 @@ def extract_row(raw):
     con_lai_html = _field(raw, "ConLai")
 
     m_region = re.search(r'data-rel="tooltip"[^>]*>\s*<b>([^<]+)</b></a>', tour_show)
-    if not m_region:
-        # Định dạng từ 11/2026: <i class="fa fa-map-marker"></i> VÙNG <b class="badge ...">
-        m_region = re.search(r'fa-map-marker"[^>]*></i>\s*([^<]*?[^<\s])\s*<', tour_show)
     vung = m_region.group(1).strip() if m_region else ""
 
     m_ten = re.search(r'href="[^"]*DatCho/ChiTiet/\d+[^"]*"[^>]*>\s*(?:<b[^>]*>)?\s*([^<]+?)\s*(?:</b>)?\s*</a>',
                       tour_show, re.I)
-    if not m_ten:
-        # Định dạng từ 11/2026: link SEO tới trang tour, ví dụ href="/du-lich-...">...<b>TÊN</b></a>
-        m_ten = re.search(r'<a\b[^>]*?\shref="/(?!Uploads/)[^"]+"[^>]*>[^<]*<b[^>]*>\s*([^<]+?)\s*</b>',
-                          tour_show, re.I)
-    ten = m_ten.group(1).strip() if m_ten else ""
+    if m_ten:
+        ten = m_ten.group(1).strip()
+    else:
+        # Định dạng từ 11/2026: tên tour chỉ còn trong tooltip của link vùng, ví dụ
+        # data-original-title="DU LỊCH TRUNG QUỐC: THƯỢNG HẢI – HÀNG CHÂU – Ô TRẤN 2026 (9G)"
+        m_title = re.search(r'data-rel="tooltip"[^>]*?\s(?:data-original-title|title)="([^"]+)"', tour_show)
+        ten = m_title.group(1).strip() if m_title else ""
+        ten = re.sub(r"^DU\s+LỊCH\s+[^:]{1,40}:\s*", "", ten, flags=re.I).strip()
 
     m_dip = re.search(r'label label-danger">\[([^\]]*)\]</span>', tour_show)
     dip = m_dip.group(1).strip() if m_dip else ""
